@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuMind | AI Document Question Answering System</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#e5eaf2;--blue:#3157d5;--blue2:#2445b5;--soft:#eef2ff;--green:#16845b;--red:#c43d4b;--shadow:0 10px 30px rgba(25,45,90,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:#14234b;color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:bold}
+.brand h1{font-size:19px;margin:0}.brand p{margin:4px 0 0;color:#cbd5f4;font-size:12px}
+.status{font-size:12px;border:1px solid #51628f;border-radius:30px;padding:8px 12px;color:#dce5ff}
+main{max-width:1200px;margin:28px auto;padding:0 20px}
+.hero{margin-bottom:22px}.hero h2{font-size:27px;margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:17px}.stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}.stat strong{font-size:25px}
+.layout{display:grid;grid-template-columns:350px 1fr;gap:18px;align-items:start}
+.panel{padding:20px;margin-bottom:18px}.panel h3{font-size:16px;margin:0 0 7px}.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.drop{border:2px dashed #b9c7ec;background:#f8faff;border-radius:13px;padding:24px 14px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.drag{border-color:var(--blue);background:var(--soft)}.drop .up{font-size:27px}.drop b{display:block;margin:8px 0 5px}.drop small{color:var(--muted)}
+input[type=file]{display:none}
+button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 15px;font-weight:600;cursor:pointer}
+button:hover{background:var(--blue2)}button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#eef1f7;color:#344054}.secondary:hover{background:#e2e7f0}
+.full{width:100%;margin-top:12px}.fileinfo{margin-top:12px;padding:11px;background:#f7f8fb;border-radius:10px;font-size:12px;color:#475467;display:none;overflow-wrap:anywhere}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+.kb-list{max-height:255px;overflow:auto;padding:0;margin:12px 0 0;list-style:none}
+.kb-list li{padding:9px 10px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45;color:#475467}
+.kb-list li:last-child{border:0}.empty{color:#98a2b3;font-size:12px;padding:10px 0}
+.chat-panel{min-height:550px;display:flex;flex-direction:column}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.chat-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.chatlog{flex:1;min-height:330px;max-height:490px;overflow:auto;padding:18px 2px}
+.message{display:flex;margin:0 0 16px;gap:10px;align-items:flex-start}.avatar{width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:bold;flex-shrink:0}
+.message.user{flex-direction:row-reverse}.message.user .avatar{background:#e8f7f0;color:var(--green)}
+.bubble{max-width:85%;padding:12px 14px;border-radius:13px;background:#f3f5fa;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:#eaf0ff}.meta{font-size:10px;color:var(--muted);margin-top:7px}
+.composer{display:flex;gap:9px;border-top:1px solid var(--line);padding-top:15px}
+.composer input{flex:1;min-width:0;border:1px solid #d7deea;border-radius:10px;padding:12px;font-size:13px;outline:none}
+.composer input:focus{border-color:var(--blue)}
+.examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chip{border:1px solid #dce3f0;background:white;color:#475467;border-radius:30px;padding:7px 10px;font-size:11px;cursor:pointer}.chip:hover{border-color:var(--blue);color:var(--blue)}
+.eval-result{font-size:12px;line-height:1.6;color:#475467;margin-top:12px}
+footer{text-align:center;color:#98a2b3;font-size:11px;padding:20px}
+.toast{position:fixed;bottom:20px;right:20px;background:#172033;color:white;padding:12px 16px;border-radius:10px;font-size:13px;display:none;box-shadow:var(--shadow);max-width:calc(100% - 40px)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.chat-panel{min-height:500px}}
+@media(max-width:480px){header{padding:14px 4%}.status{display:none}main{padding:0 12px;margin-top:20px}.hero h2{font-size:22px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.panel{padding:15px}.composer button{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">D</div><div><h1>DocuMind</h1><p>AI Document Question Answering System</p></div></div>
+  <div class="status">● Local knowledge engine</div>
+</header>
+<main>
+  <section class="hero">
+    <h2>Ask questions. Find answers in your documents.</h2>
+    <p>Upload a text document, build a searchable knowledge base, and ask questions using keyword matching and rule-based retrieval.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>Documents loaded</span><strong id="docCount">0</strong></div>
+    <div class="stat"><span>Knowledge entries</span><strong id="entryCount">0</strong></div>
+    <div class="stat"><span>Questions asked</span><strong id="questionCount">0</strong></div>
+    <div class="stat"><span>Answer rate</span><strong id="answerRate">0%</strong></div>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <section class="panel">
+        <h3>1. Document processing</h3>
+        <p class="sub">Choose a plain text document. The system extracts sentences and creates a local knowledge base.</p>
+        <label class="drop" id="dropZone" for="fileInput">
+          <div class="up">⇧</div><b>Click to upload or drag a file</b><small>Supported format: .txt</small>
+        </label>
+        <input id="fileInput" type="file" accept=".txt,text/plain">
+        <div class="fileinfo" id="fileInfo"></div>
+        <button class="full" id="buildBtn" disabled>Build knowledge base</button>
+        <button class="full secondary" id="clearBtn">Clear document</button>
+        <p class="hint">This demo processes the file inside your browser. Your document is not uploaded to a server. PDF and DOCX files are not supported in this HTML-only version.</p>
+      </section>
+
+      <section class="panel">
+        <h3>2. Knowledge base</h3>
+        <p class="sub">The extracted sentences are stored as searchable knowledge entries.</p>
+        <div id="kbEmpty" class="empty">No knowledge base yet. Upload a .txt file to begin.</div>
+        <ul class="kb-list" id="kbList"></ul>
+      </section>
+
+      <section class="panel">
+        <h3>3. Evaluation</h3>
+        <p class="sub">Run a small test using questions generated from the knowledge base.</p>
+        <button class="full secondary" id="evalBtn" disabled>Run sample evaluation</button>
+        <div class="eval-result" id="evalResult">Evaluation results will appear here.</div>
+      </section>
+    </aside>
+
+    <section class="panel chat-panel">
+      <div class="chat-head"><div><h3>4. Question and answer</h3><p>Answers are retrieved only from the loaded document.</p></div><button class="secondary" id="resetChat">Reset chat</button></div>
+      <div class="chatlog" id="chatLog">
+        <div class="message"><div class="avatar">AI</div><div class="bubble">Hello! Upload a .txt document and build the knowledge base. Then ask me a question about its contents.</div></div>
+      </div>
+      <div class="composer">
+        <input id="questionInput" type="text" placeholder="Ask a question about your document..." disabled>
+        <button id="askBtn" disabled>Ask</button>
+      </div>
+      <div class="examples" id="examples">
+        <button class="chip" disabled>What is this document about?</button>
+        <button class="chip" disabled>Explain the main topic</button>
+        <button class="chip" disabled>What are the key points?</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>DocuMind · Rule-based document retrieval · Runs locally in your browser</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const fileInput=document.getElementById('fileInput');
+const dropZone=document.getElementById('dropZone');
+const buildBtn=document.getElementById('buildBtn');
+const clearBtn=document.getElementById('clearBtn');
+const fileInfo=document.getElementById('fileInfo');
+const kbList=document.getElementById('kbList');
+const kbEmpty=document.getElementById('kbEmpty');
+const questionInput=document.getElementById('questionInput');
+const askBtn=document.getElementById('askBtn');
+const chatLog=document.getElementById('chatLog');
+const evalBtn=document.getElementById('evalBtn');
+let selectedFile=null, rawText='', knowledge=[], totalQuestions=0, answeredQuestions=0;
+
+const stopWords=new Set(['the','is','a','an','and','or','of','to','in','on','for','with','by','from','at','as','are','was','were','be','been','being','this','that','these','those','it','its','what','who','when','where','why','how','which','can','could','would','should','do','does','did','about','explain','tell','me','please','give','find','show','describe','main','key','points','document','topic']);
+function tokenize(text){
+  return (text.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>1&&!stopWords.has(w));
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.style.display='none',2600);
+}
+function updateStats(){
+  document.getElementById('docCount').textContent=knowledge.length?1:0;
+  document.getElementById('entryCount').textContent=knowledge.length;
+  document.getElementById('questionCount').textContent=totalQuestions;
+  document.getElementById('answerRate').textContent=(totalQuestions?Math.round(answeredQuestions/totalQuestions*100):0)+'%';
+}
+function chooseFile(file){
+  if(!file)return;
+  if(!file.name.toLowerCase().endsWith('.txt')){showToast('Please choose a .txt file.');return;}
+  selectedFile=file;fileInfo.style.display='block';
+  fileInfo.textContent='Selected: '+file.name+' · '+(file.size/1024).toFixed(1)+' KB';
+  buildBtn.disabled=false;showToast('Document selected. Click Build knowledge base.');
+}
+fileInput.addEventListener('change',e=>chooseFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.remove('drag');}));
+dropZone.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
+
+buildBtn.addEventListener('click',()=>{
+  if(!selectedFile)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    rawText=String(reader.result||'');
+    knowledge=rawText.replace(/\r/g,'').split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>15);
+    knowledge=knowledge.map((sentence,index)=>({id:index+1,text:sentence,terms:tokenize(sentence)})).filter(x=>x.terms.length);
+    renderKnowledge();
+    questionInput.disabled=knowledge.length===0;askBtn.disabled=knowledge.length===0;evalBtn.disabled=knowledge.length===0;
+    document.querySelectorAll('.chip').forEach(b=>b.disabled=knowledge.length===0);
+    updateStats();
+    addMessage('ai',knowledge.length?'Knowledge base created successfully. I extracted '+knowledge.length+' entries from "'+selectedFile.name+'". You can now ask questions.':'I could not find enough readable sentences in this file. Please upload a text file containing paragraphs.');
+    showToast('Knowledge base construction complete.');
+  };
+  reader.onerror=()=>showToast('Could not read this file.');
+  reader.readAsText(selectedFile);
+});
+function renderKnowledge(){
+  kbList.innerHTML='';
+  kbEmpty.style.display=knowledge.length?'none':'block';
+  knowledge.slice(0,35).forEach(item=>{
+    const li=document.createElement('li');li.textContent=item.id+'. '+item.text;kbList.appendChild(li);
+  });
+  if(knowledge.length>35){const li=document.createElement('li');li.textContent='...and '+(knowledge.length-35)+' more entries';kbList.appendChild(li);}
+}
+function addMessage(role,text,meta=''){
+  const wrap=document.createElement('div');wrap.className='message '+(role==='user'?'user':'');
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'YOU':'AI';
+  const body=document.createElement('div');const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;body.appendChild(bubble);
+  if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;body.appendChild(m);}
+  wrap.append(avatar,body);chatLog.appendChild(wrap);chatLog.scrollTop=chatLog.scrollHeight;
+}
+function retrieveAnswer(question){
+  const qTerms=[...new Set(tokenize(question))];
+  if(!qTerms.length)return {answer:'Please enter a question with meaningful keywords.',confidence:0,matches:[]};
+  const scored=knowledge.map(item=>{
+    let score=0;
+    qTerms.forEach(term=>{
+      if(item.terms.includes(term))score+=2;
+      else if(item.terms.some(w=>w.startsWith(term)||term.startsWith(w)))score+=1;
+    });
+    const coverage=qTerms.filter(term=>item.terms.some(w=>w===term||w.startsWith(term)||term.startsWith(w))).length;
+    return {...item,score,coverage};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||b.coverage-a.coverage);
+  if(!scored.length)return {answer:'I could not find a matching answer in the uploaded document. Try using different keywords or check whether the information is present in the document.',confidence:0,matches:[]};
+  const top=scored.slice(0,3);
+  const coverage=top[0].coverage/qTerms.length;
+  const confidence=Math.min(99,Math.round(coverage*70+Math.min(top[0].score,10)*3));
+  return {answer:top.map(x=>x.text).join('\n\n'),confidence,matches:top};
+}
+function askQuestion(question){
+  const q=question.trim();if(!q)return;
+  if(!knowledge.length){showToast('Upload a document first.');return;}
+  addMessage('user',q);totalQuestions++;
+  const result=retrieveAnswer(q);
+  if(result.confidence>0)answeredQuestions++;
+  addMessage('ai',result.answer,result.confidence?'Retrieved from '+result.matches.length+' knowledge entr'+(result.matches.length===1?'y':'ies')+' · Match score '+result.confidence+'%':'No matching knowledge found');
+  updateStats();questionInput.value='';
+}
+askBtn.addEventListener('click',()=>askQuestion(questionInput.value));
+questionInput.addEventListener('keydown',e=>{if(e.key==='Enter')askQuestion(questionInput.value);});
+document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>askQuestion(chip.textContent)));
+document.getElementById('resetChat').addEventListener('click',()=>{
+  chatLog.innerHTML='';totalQuestions=0;answeredQuestions=0;updateStats();
+  addMessage('ai','Chat reset. Ask another question about your loaded document.');
+});
+clearBtn.addEventListener('click',()=>{
+  selectedFile=null;rawText='';knowledge=[];fileInput.value='';fileInfo.style.display='none';buildBtn.disabled=true;
+  questionInput.disabled=true;askBtn.disabled=true;evalBtn.disabled=true;
+  document.querySelectorAll('.chip').forEach(b=>b.disabled=true);
+  renderKnowledge();document.getElementById('evalResult').textContent='Evaluation results will appear here.';
+  updateStats();addMessage('ai','Document and knowledge base cleared. Upload another .txt file to continue.');
+});
+evalBtn.addEventListener('click',()=>{
+  if(!knowledge.length)return;
+  const tests=knowledge.filter(x=>x.terms.length>=2).slice(0,10);
+  let passed=0;
+  tests.forEach(item=>{
+    const query=item.terms.slice(0,Math.min(3,item.terms.length)).join(' ');
+    const result=retrieveAnswer(query);
+    if(result.matches.some(m=>m.id===item.id))passed++;
+  });
+  const accuracy=tests.length?Math.round(passed/tests.length*100):0;
+  document.getElementById('evalResult').textContent='Test questions: '+tests.length+' | Relevant retrievals: '+passed+' | Retrieval success rate: '+accuracy+'%. This is a simple keyword-retrieval test, not a human-graded semantic accuracy score.';
+});
+updateStats();
+</script>
+</body>
+</html>
